@@ -12,7 +12,7 @@ The Robinhood Chain rail settles through the Priors facilitator `https://facilit
 
 Verified against `@x402/fetch`, `@x402/svm`, and `@x402/evm` `2.35.0`.
 
-**Live Listings:** [x402scan](https://www.x402scan.com/server/59aa7ce4-4274-405e-909f-85b28b5c7a2f) · [Glama MCP](https://glama.ai/mcp/connectors/bot.grok.apps.regime-signals/market-regime-signals) · [ClawHub Skill](https://clawhub.ai/phillipvencill-spec/skills/market-regime-signals-x402) · [OpenAPI 3.1](https://regime-signals.apps.grok.bot/openapi.json) · [llms.txt](https://regime-signals.apps.grok.bot/llms.txt) · [Pay.sh PR #414](https://github.com/solana-foundation/pay-skills/pull/414) · [awesome-x402 PR #124](https://github.com/X402blockchains/awesome-x402/pull/124)
+**Live Listings:** [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.phillipvencill-spec%2Fmarket-regime-signals/versions/latest) (`io.github.phillipvencill-spec/market-regime-signals`) · [x402scan](https://www.x402scan.com/server/59aa7ce4-4274-405e-909f-85b28b5c7a2f) · [Glama MCP](https://glama.ai/mcp/connectors/io.github.phillipvencill-spec/market-regime-signals) · [ClawHub Skill](https://clawhub.ai/phillipvencill-spec/skills/market-regime-signals-x402) · [OpenAPI 3.1](https://regime-signals.apps.grok.bot/openapi.json) · [llms.txt](https://regime-signals.apps.grok.bot/llms.txt) · [Pay.sh PR #414](https://github.com/solana-foundation/pay-skills/pull/414) · [awesome-x402 PR #124](https://github.com/X402blockchains/awesome-x402/pull/124)
 
 ---
 
@@ -106,7 +106,8 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 
 `initialize` and `tools/list` are **free**. The server lists 13 tools: 11 paid routes plus 2 free tools (`get_public_sample_regime`, `get_public_track_record`). It also exposes 3 resources (`regime://sample`, `regime://track-record`, `regime://catalog`) and the prompt `pre_trade_risk_check`. An unpaid `tools/call` returns the exact paid URL and x402 payment instructions. This MCP server does not settle payments itself.
 
-**Official MCP Registry ID:** `bot.grok.regime-signals/market-regime-signals`  
+**Official MCP Registry:** [`io.github.phillipvencill-spec/market-regime-signals`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.phillipvencill-spec%2Fmarket-regime-signals/versions/latest) (latest `1.7.1`)  
+**MCP server-card name:** `bot.grok.regime-signals/market-regime-signals`  
 **Server Card:** `https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json`  
 **A2A agent card:** `https://regime-signals.apps.grok.bot/.well-known/agent-card.json` (also `/.well-known/agent.json`)
 

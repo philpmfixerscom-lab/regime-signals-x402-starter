@@ -1,0 +1,20 @@
+{
+  "name": "regime-signals-x402-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx starter.ts"
+  },
+  "dependencies": {
+    "@solana/kit": "^2.1.0",
+    "@x402/evm": "2.35.0",
+    "@x402/fetch": "2.35.0",
+    "@x402/svm": "2.35.0",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

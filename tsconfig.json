@@ -12,6 +12,7 @@
     ]
   },
   "include": [
-    "starter.ts"
+    "starter.ts",
+    "examples/**/*.ts"
   ]
 }

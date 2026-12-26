@@ -79,8 +79,10 @@ async function runDryRun(url: string) {
       console.log("Accepted payment rails:");
       for (const a of decoded.accepts ?? []) {
         const rawAmt = Number(a.amount ?? a.maxAmountRequired ?? 0);
-        const usd = rawAmt ? `$${(rawAmt / 1_000_000).toFixed(4)} USDC` : "unknown";
-        console.log(`  - ${a.network} | ${usd} (${a.amount ?? a.maxAmountRequired} atomic) -> ${a.payTo}`);
+        const asset = String(a.asset ?? "").toLowerCase();
+        const symbol = asset === "0x5fc5360d0400a0fd4f2af552add042d716f1d168" ? "USDG" : "USDC";
+        const usd = rawAmt ? `$${(rawAmt / 1_000_000).toFixed(4)} ${symbol}` : "unknown";
+        console.log(`  - ${a.network} | ${usd} (${a.amount ?? a.maxAmountRequired} atomic) | asset ${a.asset} -> ${a.payTo}`);
       }
     } catch {
       console.log("Raw PAYMENT-REQUIRED header length:", prHeader.length);

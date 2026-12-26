@@ -19,8 +19,10 @@ curl -i "https://regime-signals.apps.grok.bot/v1/trade/preflight?chain=solana&ad
 Or run this starter in **dry-run mode** (no private key needed — decodes the live `PAYMENT-REQUIRED` header):
 
 ```bash
-npm install
+npm ci
 npm run dry-run
+# Or probe the $0.015 regime bundle (also $0, no wallet needed):
+ENDPOINT=/v1/regime/bundle npm run dry-run
 ```
 
 ## 2. Run your first paid call (<60 seconds)
@@ -46,8 +48,9 @@ CHAIN=solana npm start
 ### Switch endpoints without editing code
 
 ```bash
-# Regime bundle ($0.015 USDC)
-ENDPOINT=/v1/regime/bundle npm start
+# Regime bundle ($0.015 USDC — combined SPY/QQQ/VIX + BTC/ETH/SOL snapshot, 25% off buying both separately)
+ENDPOINT=/v1/regime/bundle npm run dry-run   # free 402 quote check
+ENDPOINT=/v1/regime/bundle npm start     # paid call (15000 atomic USDC)
 
 # Token safety check ($0.01 USDC)
 ENDPOINT=/v1/safety/token CHAIN=base TOKEN=0x4200000000000000000000000000000000000006 npm start

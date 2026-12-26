@@ -1,10 +1,30 @@
 {
   "name": "regime-signals-x402-starter",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Minimal runnable TypeScript starter and MCP config guide for Market Regime Signals (x402 v2, Base & Solana USDC).",
   "private": true,
   "type": "module",
+  "license": "MIT-0",
+  "homepage": "https://regime-signals.apps.grok.bot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/philpmfixerscom-lab/regime-signals-x402-starter.git"
+  },
+  "keywords": [
+    "x402",
+    "mcp",
+    "solana",
+    "base",
+    "usdc",
+    "ai-agents",
+    "market-regime",
+    "token-safety",
+    "trading-agents"
+  ],
   "scripts": {
-    "start": "tsx starter.ts"
+    "start": "tsx starter.ts",
+    "dry-run": "tsx starter.ts --dry-run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@solana/kit": "^2.1.0",
@@ -14,6 +34,7 @@
     "viem": "^2.21.0"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }

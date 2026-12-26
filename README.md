@@ -1,6 +1,6 @@
 # Market Regime Signals — x402 v2 Starter
 
-Minimal runnable TypeScript starter and MCP config guide for [Market Regime Signals](https://regime-signals.apps.grok.bot) **v1.6.0** — keyless, pay-per-call market intelligence and pre-trade checks over **x402 v2** (`exact`), settled on **3 live mainnet rails**:
+Minimal runnable TypeScript starter and MCP config guide for [Market Regime Signals](https://regime-signals.apps.grok.bot) **v1.7.1** — keyless, pay-per-call market intelligence and pre-trade checks over **x402 v2** (`exact`), settled on **3 live mainnet rails**:
 
 | Rail | Network | Asset | payTo |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Minimal runnable TypeScript starter and MCP config guide for [Market Regime Sign
 | Base mainnet USDC | `eip155:8453` (v1 name `base`) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | `0x711ac3a406267729ce9d901cc94e2b86036f246c` |
 | Robinhood Chain mainnet USDG | `eip155:4663` (v1 name `robinhood`) | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (Global Dollar, 6 decimals, EIP-3009) | `0x711ac3a406267729ce9d901cc94e2b86036f246c` |
 
-The Robinhood Chain rail is verified by the keyless Primer facilitator `https://x402.primer.systems` (fallback `https://facilitator.ultravioletadao.xyz`). Any one of the 3 rails can pay for any of the 10 paid routes.
+The Robinhood Chain rail settles through the Priors facilitator `https://facilitator.priors.trade` (primary), with the keyless Primer facilitator `https://x402.primer.systems` as fallback. Any one of the 3 rails can pay for any of the 11 paid routes.
 
 Verified against `@x402/fetch`, `@x402/svm`, and `@x402/evm` `2.35.0`.
 
@@ -18,7 +18,21 @@ Verified against `@x402/fetch`, `@x402/svm`, and `@x402/evm` `2.35.0`.
 
 ## 1. Test in 10 seconds ($0 — no wallet required)
 
+Two endpoints are **free and need no wallet**:
+
+```bash
+# Free, no wallet: delayed previous-session regime sample
+curl -s "https://regime-signals.apps.grok.bot/v1/public/sample/regime"
+# Free, no wallet: dated historical regime gates vs realized SPY forward returns (in-sample reconstruction, not a live trading record)
+curl -s "https://regime-signals.apps.grok.bot/v1/public/track-record"
+```
+
 Verify live availability, the exact atomic price, and all 3 payment rails before funding anything:
+
+```bash
+# $0.10 composite pre-trade dossier: unpaid call returns the 402 challenge on all 3 rails
+curl -i "https://regime-signals.apps.grok.bot/v1/dossier/pre-trade?symbols=NVDA,CRWD,SPY"
+```
 
 ```bash
 curl -i "https://regime-signals.apps.grok.bot/v1/regime/robinhood-chain"
@@ -37,6 +51,8 @@ npm run dry-run
 ENDPOINT=/v1/regime/bundle npm run dry-run
 # Probe the Robinhood Chain risk gate and print all 3 rails, including USDG:
 npm run robinhood
+# Probe the $0.10 pre-trade dossier on all 3 rails (also $0, no wallet needed):
+npm run dossier
 ```
 
 ## 2. Run your first paid call (<60 seconds)
@@ -88,10 +104,11 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 
 ## 3. Connect via MCP (Streamable HTTP)
 
-`initialize` and `tools/list` are **free** (10 tools, one per paid route, including `regime_robinhood-chain`). An unpaid `tools/call` returns the exact paid URL and x402 payment instructions. This MCP server does not settle payments itself.
+`initialize` and `tools/list` are **free**. The server lists 13 tools: 11 paid routes plus 2 free tools (`get_public_sample_regime`, `get_public_track_record`). It also exposes 3 resources (`regime://sample`, `regime://track-record`, `regime://catalog`) and the prompt `pre_trade_risk_check`. An unpaid `tools/call` returns the exact paid URL and x402 payment instructions. This MCP server does not settle payments itself.
 
 **Official MCP Registry ID:** `bot.grok.regime-signals/market-regime-signals`  
-**Server Card:** `https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json`
+**Server Card:** `https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json`  
+**A2A agent card:** `https://regime-signals.apps.grok.bot/.well-known/agent-card.json` (also `/.well-known/agent.json`)
 
 ### Cursor (`.cursor/mcp.json`) / Generic Streamable HTTP MCP Client
 
@@ -111,13 +128,13 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 claude mcp add --transport http market-regime-signals https://regime-signals.apps.grok.bot/mcp
 ```
 
-## 4. Decision fields on regime routes (v1.6.0)
+## 4. Decision fields on regime routes (v1.7.1)
 
 Paid regime responses (`/v1/regime/equities`, `/v1/regime/crypto`, `/v1/regime/bundle`, `/v1/regime/robinhood-chain`) include deterministic decision fields:
 
 - `action_gate`: `GO`, `CAUTION`, or `AVOID`
 - `position_size_multiplier`
-- `confidence_0_100`
+- `confidence_0_100` (backward-compatible alias of `signal_conviction_0_100`; `data_completeness_0_100` is reported separately)
 - `data_freshness_sec`
 - `invalidation_levels`
 - `regime_age_bars`
@@ -154,12 +171,13 @@ Schema example from the OpenAPI 3.1 contract (illustrative field layout, not a l
 }
 ```
 
-## 6. Live Paid Endpoints (10 routes, 3 rails)
+## 6. Live Paid Endpoints (11 routes, 3 rails)
 
 Prices are the same atomic amount on Solana USDC, Base USDC, and Robinhood Chain USDG.
 
 | Endpoint | Price | Atomic Units | Purpose |
 | --- | --- | --- | --- |
+| `GET /v1/dossier/pre-trade` | `$0.10` | `100000` | Composite pre-trade dossier: cross-asset regime, commodities and macro context, up to 10 Robinhood Stock Tokens, perps funding stress, prediction-market vig, next 14 days of US macro events. Optional `symbols=NVDA,CRWD,SPY` |
 | `GET /v1/trade/preflight` | `$0.03` | `30000` | Single-call GO / CAUTION / AVOID verdict + `max_safe_size_usd`. Query: `chain=solana\|base\|robinhood`, `address=<token>` |
 | `GET /v1/regime/bundle` | `$0.015` | `15000` | Combined SPY/QQQ/VIX + BTC/ETH/SOL regime snapshot (25% discount), with `action_gate` |
 | `GET /v1/regime/equities` | `$0.01` | `10000` | Equities regime snapshot. Optional `symbols=NVDA,CRWD` for Robinhood Stock Token context |
@@ -173,6 +191,8 @@ Prices are the same atomic amount on Solana USDC, Base USDC, and Robinhood Chain
 
 A bare `GET /v1/dex/quote` or `GET /v1/flow/whale` with no query string returns HTTP `402`. If `token` is supplied and invalid, the route returns HTTP `400` and does not settle.
 
+Unknown tickers in `symbols=` (for example `symbols=ZZZZQ`) return HTTP `400` `unknown_symbols` before any 402 challenge, on both `/v1/regime/equities` and `/v1/dossier/pre-trade`. More than 10 tickers on the dossier returns `400` `invalid_symbols`.
+
 ## 7. Free Discovery Endpoints
 
 - Health: https://regime-signals.apps.grok.bot/health
@@ -184,6 +204,21 @@ A bare `GET /v1/dex/quote` or `GET /v1/flow/whale` with no query string returns 
 - MCP endpoint: https://regime-signals.apps.grok.bot/mcp
 - MCP server card: https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json
 - Public usage metrics: https://regime-signals.apps.grok.bot/v1/metrics/summary
+- Free delayed sample: https://regime-signals.apps.grok.bot/v1/public/sample/regime
+- Free track record: https://regime-signals.apps.grok.bot/v1/public/track-record
+- A2A agent card: https://regime-signals.apps.grok.bot/.well-known/agent-card.json
+
+## 8. Pre-trade dossier example
+
+`examples/dossier_pre_trade_usdg.ts` prints the free HTTP `402` challenge for `GET /v1/dossier/pre-trade` (`$0.10`, `100000` atomic) on all 3 rails and pins the Robinhood Chain USDG option (network, asset, payTo, and a `100000` atomic cap) before signing anything. It is a dry-run unless both `PAY=1` and `ROBINHOOD_PRIVATE_KEY` are set.
+
+```bash
+npm run dossier
+SYMBOLS=NVDA,CRWD,SPY npm run dossier
+
+# Paid call — spends $0.10 of USDG on Robinhood Chain mainnet:
+PAY=1 ROBINHOOD_PRIVATE_KEY="0x<your-evm-private-key>" npm run dossier
+```
 
 ## Disclaimer
 

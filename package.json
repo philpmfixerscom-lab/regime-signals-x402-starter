@@ -1,7 +1,7 @@
 {
   "name": "regime-signals-x402-starter",
-  "version": "1.6.0",
-  "description": "Minimal runnable TypeScript starter and MCP config guide for Market Regime Signals v1.6.0 (x402 v2; Solana USDC, Base USDC, and Robinhood Chain USDG).",
+  "version": "1.7.1",
+  "description": "Minimal runnable TypeScript starter and MCP config guide for Market Regime Signals v1.7.1 (x402 v2; Solana USDC, Base USDC, and Robinhood Chain USDG).",
   "private": true,
   "type": "module",
   "license": "MIT-0",
@@ -27,7 +27,8 @@
     "start": "tsx starter.ts",
     "dry-run": "tsx starter.ts --dry-run",
     "typecheck": "tsc --noEmit",
-    "robinhood": "tsx examples/robinhood_chain_usdg.ts"
+    "robinhood": "tsx examples/robinhood_chain_usdg.ts",
+    "dossier": "tsx examples/dossier_pre_trade_usdg.ts"
   },
   "dependencies": {
     "@solana/kit": "^8.7.0",

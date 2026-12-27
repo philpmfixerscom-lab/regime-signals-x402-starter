@@ -125,7 +125,7 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 
 `initialize` and `tools/list` are **free**. The server lists **17 tools**: 14 paid routes plus 3 free tools (`get_public_sample_regime`, `get_public_track_record`, `get_bot_setup_checklist`). It also exposes 3 resources (`regime://sample`, `regime://track-record`, `regime://catalog`) and the prompt `pre_trade_risk_check`. An unpaid `tools/call` returns the exact paid URL and x402 payment instructions. This MCP server does not settle payments itself.
 
-**Official MCP Registry:** [`io.github.phillipvencill-spec/market-regime-signals`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.phillipvencill-spec%2Fmarket-regime-signals/versions/latest) (registry listing `1.7.1`; the live MCP server reports `1.9.1` at [`/.well-known/mcp.json`](https://regime-signals.apps.grok.bot/.well-known/mcp.json))  
+**Official MCP Registry:** [`io.github.phillipvencill-spec/market-regime-signals`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.phillipvencill-spec%2Fmarket-regime-signals/versions/latest) (registry listing `1.9.1`; the live MCP server reports `1.9.1` at [`/.well-known/mcp.json`](https://regime-signals.apps.grok.bot/.well-known/mcp.json))  
 **MCP server-card name:** `bot.grok.regime-signals/market-regime-signals`  
 **Server Card:** `https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json`  
 **A2A agent card:** `https://regime-signals.apps.grok.bot/.well-known/agent-card.json` (also `/.well-known/agent.json`)
@@ -230,7 +230,7 @@ Prices are the same atomic amount on Solana USDC, Base USDC, and Robinhood Chain
 | Endpoint | Price | Atomic Units | Purpose |
 | --- | --- | --- | --- |
 | `GET /v1/dossier/pre-trade` | `$0.10` | `100000` | Composite pre-trade dossier: cross-asset regime, commodities and macro context, up to 10 Robinhood Stock Tokens, perps funding stress, prediction-market vig, next 14 days of US macro events. Optional `symbols=NVDA,CRWD,SPY` |
-| `GET /v1/trade/preflight` | `$0.03` | `30000` | Single-call GO / CAUTION / AVOID verdict + `max_safe_size_usd`. Query: `chain=solana\|base\|robinhood`, `address=<token>` |
+| `GET /v1/trade/preflight` | `$0.03` | `30000` | Single-call GO / CAUTION / AVOID verdict + `max_safe_size_usd`. Query: `chain=solana\|base\|robinhood\|ethereum\|bsc`, `address=<token>` |
 | `GET /v1/regime/bundle` | `$0.015` | `15000` | Combined SPY/QQQ/VIX + BTC/ETH/SOL regime snapshot (25% discount), with `action_gate` |
 | `GET /v1/regime/equities` | `$0.01` | `10000` | Equities regime snapshot. Optional `symbols=NVDA,CRWD` for Robinhood Stock Token context |
 | `GET /v1/regime/crypto` | `$0.01` | `10000` | BTC/ETH/SOL crypto regime snapshot, with `action_gate` |

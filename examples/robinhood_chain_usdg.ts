@@ -1,4 +1,4 @@
-// Robinhood Chain USDG example for Market Regime Signals v1.6.0
+// Robinhood Chain USDG example for Market Regime Signals v1.9.1
 // Free by default: prints the live HTTP 402 challenge and its 3 payment rails.
 // A paid call happens only when PAY=1 and ROBINHOOD_PRIVATE_KEY is set.
 //
@@ -12,6 +12,7 @@
 import { wrapFetchWithPaymentFromConfig, decodePaymentResponseHeader } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
+import { assertSafeChallenge, createGuardedFetch } from "../payment_guard.js";
 
 const BASE_URL = "https://regime-signals.apps.grok.bot";
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
@@ -87,6 +88,9 @@ async function main() {
   if ((rh.asset ?? "").toLowerCase() !== USDG.toLowerCase()) {
     throw new Error("Unexpected Robinhood Chain asset " + rh.asset);
   }
+  // Full guard over every rail: exact published route price, scheme, network, asset and payTo.
+  assertSafeChallenge(new URL(url).pathname, { accepts: challenge.accepts });
+  console.log("Payment guard: PASS");
 
   const pay = process.env.PAY === "1";
   const key = process.env.ROBINHOOD_PRIVATE_KEY as `0x${string}` | undefined;
@@ -97,7 +101,7 @@ async function main() {
   }
 
   const account = privateKeyToAccount(key);
-  const fetchWithPayment = wrapFetchWithPaymentFromConfig(fetch, {
+  const fetchWithPayment = wrapFetchWithPaymentFromConfig(createGuardedFetch(url), {
     schemes: [{ network: "eip155:4663", client: new ExactEvmScheme(account) }],
   });
   console.log("\nCalling (paid, Robinhood Chain USDG):", url);

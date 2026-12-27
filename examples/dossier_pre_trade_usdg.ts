@@ -1,4 +1,4 @@
-// Pre-trade dossier example for Market Regime Signals v1.7.1
+// Pre-trade dossier example for Market Regime Signals v1.9.1
 // Free by default: prints the live HTTP 402 challenge for GET /v1/dossier/pre-trade ($0.10).
 // Pays only when PAY=1 and ROBINHOOD_PRIVATE_KEY are both set.
 //
@@ -12,6 +12,7 @@
 import { wrapFetchWithPaymentFromConfig, decodePaymentResponseHeader } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
+import { assertSafeChallenge, createGuardedFetch } from "../payment_guard.js";
 
 const BASE_URL = "https://regime-signals.apps.grok.bot";
 const ROBINHOOD_NETWORK = "eip155:4663";
@@ -56,6 +57,9 @@ async function main() {
   if ((rh.asset ?? "").toLowerCase() !== USDG) throw new Error("Unexpected USDG asset " + rh.asset);
   if ((rh.payTo ?? "").toLowerCase() !== PAY_TO) throw new Error("Unexpected payTo " + rh.payTo);
   if (BigInt(rh.amount ?? rh.maxAmountRequired ?? "0") > MAX_ATOMIC) throw new Error("Price above $0.10 cap");
+  // Full guard over every rail: exact $0.10 price, scheme, network, asset and payTo.
+  assertSafeChallenge("/v1/dossier/pre-trade", { accepts });
+  console.log("Payment guard: PASS");
 
   const key = process.env.ROBINHOOD_PRIVATE_KEY as `0x${string}` | undefined;
   if (process.env.PAY !== "1" || !key) {
@@ -64,7 +68,7 @@ async function main() {
   }
 
   // 3. Paid call: ExactEvmScheme signs EIP-3009 transferWithAuthorization for USDG
-  const fetchWithPayment = wrapFetchWithPaymentFromConfig(fetch, {
+  const fetchWithPayment = wrapFetchWithPaymentFromConfig(createGuardedFetch(url), {
     schemes: [{ network: "eip155:4663", client: new ExactEvmScheme(privateKeyToAccount(key)) }],
   });
   const res = await fetchWithPayment(url);

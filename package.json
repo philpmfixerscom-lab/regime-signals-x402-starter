@@ -1,7 +1,7 @@
 {
   "name": "regime-signals-x402-starter",
-  "version": "1.7.1",
-  "description": "Minimal runnable TypeScript starter and MCP config guide for Market Regime Signals v1.7.1 (x402 v2; Solana USDC, Base USDC, and Robinhood Chain USDG).",
+  "version": "1.9.1",
+  "description": "Minimal runnable TypeScript starter and MCP config guide for Market Regime Signals v1.9.1 (x402 v2; 14 paid routes, 17 MCP tools; Solana USDC, Base USDC, and Robinhood Chain USDG).",
   "private": true,
   "type": "module",
   "license": "MIT-0",

@@ -1,4 +1,4 @@
-// Market Regime Signals — pay-per-call x402 v2 starter
+// Market Regime Signals v1.9.1 — pay-per-call x402 v2 starter
 // Verified against @x402/fetch, @x402/svm, @x402/evm 2.35.0.
 //
 // Free dry-run (no wallet needed):   npm run dry-run
@@ -10,6 +10,7 @@ import { ExactSvmScheme } from "@x402/svm";
 import { ExactEvmScheme } from "@x402/evm";
 import { createKeyPairSignerFromBytes } from "@solana/kit";
 import { privateKeyToAccount } from "viem/accounts";
+import { assertSafeChallenge, createGuardedFetch, decodeChallenge } from "./payment_guard.js";
 
 const BASE_URL = "https://regime-signals.apps.grok.bot";
 const DEFAULT_TOKENS: Record<string, string> = {
@@ -76,6 +77,12 @@ async function runDryRun(url: string) {
     try {
       const decoded = JSON.parse(Buffer.from(prHeader, "base64").toString("utf8"));
       console.log("x402Version:", decoded.x402Version);
+      try {
+        assertSafeChallenge(new URL(url).pathname, decodeChallenge(prHeader, null));
+        console.log("Payment guard: PASS (exact published price, scheme, network, asset and payTo on every rail)");
+      } catch (e) {
+        console.log("Payment guard: FAIL -", (e as Error).message);
+      }
       console.log("Accepted payment rails:");
       for (const a of decoded.accepts ?? []) {
         const rawAmt = Number(a.amount ?? a.maxAmountRequired ?? 0);
@@ -118,7 +125,8 @@ async function main() {
     schemes.push({ network: "eip155:8453" as const, client: new ExactEvmScheme(privateKeyToAccount(baseKey)) });
   }
 
-  const fetchWithPayment = wrapFetchWithPaymentFromConfig(fetch, { schemes });
+  // Guarded fetch: refuses to sign unless the 402 quote equals the published route price and matches the rail allowlist.
+  const fetchWithPayment = wrapFetchWithPaymentFromConfig(createGuardedFetch(url), { schemes });
   console.log("Calling (paid):", url);
   const res = await fetchWithPayment(url);
   console.log("HTTP", res.status, await res.json());

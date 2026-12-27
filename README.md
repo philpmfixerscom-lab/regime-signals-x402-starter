@@ -62,6 +62,15 @@ npm run dossier
 
 The `$0.015` regime bundle (`GET /v1/regime/bundle`) stays listed in the paid-route table below. Use the `$0.03` preflight dry-run above for a live `402` quote.
 
+**Payment guard (`payment_guard.ts`, v1.9.1).** `npm run dry-run`, `npm run robinhood` and `npm run dossier` print `Payment guard: PASS` or `FAIL` for the live quote. Before any paid call, `starter.ts` and both examples send requests through the guard, which refuses to sign unless every option in the HTTP 402 quote:
+
+- uses `scheme` `exact`;
+- uses one of the 3 rails above with that rail's exact `network`, `asset` and `payTo`;
+- quotes an amount that **equals** the published price of the route being called (100000 dossier, 30000 preflight, 15000 bundle and microstructure book, 10000 for the other routes, including `/v1/risk/position-size` and `/v1/risk/circuit-breaker`);
+- names the same resource, when the quote includes one.
+
+The guard also refuses redirects, other origins, unknown routes, and any request that carries a payment header before an unpaid quote for that route passed. The 3 trading-bot routes added in v1.9.x work through `ENDPOINT`, for example `ENDPOINT="/v1/microstructure/book?venue=binance&symbol=BTC" npm run dry-run`.
+
 ## 2. Run your first paid call (<60 seconds)
 
 > **Wallet hygiene:** Use a dedicated low-balance burner wallet (e.g., `$1–$5` of USDC or USDG). Keys are read from environment variables only — never commit them. Any payment rail can query **any** supported token chain (`solana`, `base`, `ethereum`, `bsc`, or `robinhood`).

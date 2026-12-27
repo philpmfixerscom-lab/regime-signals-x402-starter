@@ -13,6 +13,7 @@
   },
   "include": [
     "starter.ts",
+    "payment_guard.ts",
     "examples/**/*.ts"
   ]
 }

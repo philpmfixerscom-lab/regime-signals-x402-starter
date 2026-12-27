@@ -1,6 +1,6 @@
 # Market Regime Signals — x402 v2 Starter
 
-Minimal runnable TypeScript starter and MCP config guide for [Market Regime Signals](https://regime-signals.apps.grok.bot) **v1.8.0** — keyless, pay-per-call market intelligence and pre-trade checks over **x402 v2** (`exact`), settled on **3 live mainnet rails**: **Solana USDC**, **Base USDC**, and **Robinhood Chain USDG**.
+Minimal runnable TypeScript starter and MCP config guide for [Market Regime Signals](https://regime-signals.apps.grok.bot) **v1.9.1** — keyless, pay-per-call market intelligence and pre-trade checks over **x402 v2** (`exact`), settled on **3 live mainnet rails**: **Solana USDC**, **Base USDC**, and **Robinhood Chain USDG**.
 
 | Rail | Network | Asset | payTo |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Minimal runnable TypeScript starter and MCP config guide for [Market Regime Sign
 | Base mainnet USDC | `eip155:8453` (v1 name `base`) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | `0x711ac3a406267729ce9d901cc94e2b86036f246c` |
 | Robinhood Chain mainnet USDG | `eip155:4663` (v1 name `robinhood`) | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (Global Dollar, 6 decimals, EIP-3009) | `0x711ac3a406267729ce9d901cc94e2b86036f246c` |
 
-The Robinhood Chain rail settles through the Priors facilitator `https://facilitator.priors.trade` (primary), with the keyless Primer facilitator `https://x402.primer.systems` as fallback. Any one of the 3 rails can pay for any of the 11 paid routes.
+The Robinhood Chain rail settles through the Priors facilitator `https://facilitator.priors.trade` (primary), with the keyless Primer facilitator `https://x402.primer.systems` as fallback. Any one of the 3 rails can pay for any of the **14 paid routes**. The remote MCP server at `https://regime-signals.apps.grok.bot/mcp` lists **17 tools**.
 
 **Read-Only / Zero Custody.** The service returns informational market data only. It never places trades, never holds signing material, and never asks for a private key, seed phrase, or wallet connection. Security policy: [https://regime-signals.apps.grok.bot/security](https://regime-signals.apps.grok.bot/security).
 
@@ -20,13 +20,15 @@ Verified against `@x402/fetch`, `@x402/svm`, and `@x402/evm` `2.35.0`.
 
 ## 1. Test in 10 seconds ($0 — no wallet required)
 
-Two endpoints are **free and need no wallet**:
+These endpoints are **free and need no wallet**:
 
 ```bash
 # Free, no wallet: delayed previous-session regime sample
 curl -s "https://regime-signals.apps.grok.bot/v1/public/sample/regime"
 # Free, no wallet: dated historical regime gates vs realized SPY forward returns (in-sample reconstruction, not a live trading record)
 curl -s "https://regime-signals.apps.grok.bot/v1/public/track-record"
+# Free, no wallet: zero-custody trading-bot setup checklist (market=equities|crypto|solana_dex|perps|prediction)
+curl -s "https://regime-signals.apps.grok.bot/v1/public/bot-setup?market=crypto"
 ```
 
 Verify live availability, the exact atomic price, and all 3 payment rails before funding anything:
@@ -112,9 +114,9 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 
 ## 3. Connect via MCP (Streamable HTTP)
 
-`initialize` and `tools/list` are **free**. The server lists 13 tools: 11 paid routes plus 2 free tools (`get_public_sample_regime`, `get_public_track_record`). It also exposes 3 resources (`regime://sample`, `regime://track-record`, `regime://catalog`) and the prompt `pre_trade_risk_check`. An unpaid `tools/call` returns the exact paid URL and x402 payment instructions. This MCP server does not settle payments itself.
+`initialize` and `tools/list` are **free**. The server lists **17 tools**: 14 paid routes plus 3 free tools (`get_public_sample_regime`, `get_public_track_record`, `get_bot_setup_checklist`). It also exposes 3 resources (`regime://sample`, `regime://track-record`, `regime://catalog`) and the prompt `pre_trade_risk_check`. An unpaid `tools/call` returns the exact paid URL and x402 payment instructions. This MCP server does not settle payments itself.
 
-**Official MCP Registry:** [`io.github.phillipvencill-spec/market-regime-signals`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.phillipvencill-spec%2Fmarket-regime-signals/versions/latest) (latest `1.7.1`)  
+**Official MCP Registry:** [`io.github.phillipvencill-spec/market-regime-signals`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.phillipvencill-spec%2Fmarket-regime-signals/versions/latest) (registry listing `1.7.1`; the live MCP server reports `1.9.1` at [`/.well-known/mcp.json`](https://regime-signals.apps.grok.bot/.well-known/mcp.json))  
 **MCP server-card name:** `bot.grok.regime-signals/market-regime-signals`  
 **Server Card:** `https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json`  
 **A2A agent card:** `https://regime-signals.apps.grok.bot/.well-known/agent-card.json` (also `/.well-known/agent.json`)
@@ -137,7 +139,39 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 claude mcp add --transport http market-regime-signals https://regime-signals.apps.grok.bot/mcp
 ```
 
-## 4. Decision fields on regime routes (v1.8.0)
+### MCP tools (17)
+
+| Tool | Backing route | Price |
+| --- | --- | --- |
+| `dossier_pre-trade` | `GET /v1/dossier/pre-trade` | `$0.10` |
+| `trade_preflight` | `GET /v1/trade/preflight` | `$0.03` |
+| `regime_bundle` | `GET /v1/regime/bundle` | `$0.015` |
+| `microstructure_book` | `GET /v1/microstructure/book` | `$0.015` |
+| `regime_equities` | `GET /v1/regime/equities` | `$0.01` |
+| `regime_crypto` | `GET /v1/regime/crypto` | `$0.01` |
+| `regime_robinhood-chain` | `GET /v1/regime/robinhood-chain` | `$0.01` |
+| `safety_token` | `GET /v1/safety/token` | `$0.01` |
+| `perps_funding` | `GET /v1/perps/funding` | `$0.01` |
+| `prediction_markets` | `GET /v1/prediction/markets` | `$0.01` |
+| `dex_quote` | `GET /v1/dex/quote` | `$0.01` |
+| `flow_whale` | `GET /v1/flow/whale` | `$0.01` |
+| `risk_position_size` | `GET /v1/risk/position-size` | `$0.01` |
+| `risk_circuit_breaker` | `GET` or `POST /v1/risk/circuit-breaker` | `$0.01` |
+| `get_public_sample_regime` | `GET /v1/public/sample/regime` | free |
+| `get_public_track_record` | `GET /v1/public/track-record` | free |
+| `get_bot_setup_checklist` | `GET /v1/public/bot-setup` | free |
+
+### `@x402/fetch` quickstart (from the live bot-setup checklist)
+
+```typescript
+import { wrapFetchWithPayment } from "@x402/fetch";
+const paidFetch = wrapFetchWithPayment(fetch, walletClient);
+const res = await paidFetch("https://regime-signals.apps.grok.bot/v1/regime/crypto");
+```
+
+`walletClient` is the x402 client wallet for the rail you pay on. The runnable examples in this repo (`npm start`, `npm run robinhood`, `npm run dossier`) wire up Solana USDC, Base USDC, and Robinhood Chain USDG explicitly.
+
+## 4. Decision fields on regime routes (v1.9.1)
 
 Paid regime responses (`/v1/regime/equities`, `/v1/regime/crypto`, `/v1/regime/bundle`, `/v1/regime/robinhood-chain`) include deterministic decision fields:
 
@@ -180,7 +214,7 @@ Schema example from the OpenAPI 3.1 contract (illustrative field layout, not a l
 }
 ```
 
-## 6. Live Paid Endpoints (11 routes, 3 rails)
+## 6. Live Paid Endpoints (14 routes, 3 rails)
 
 Prices are the same atomic amount on Solana USDC, Base USDC, and Robinhood Chain USDG.
 
@@ -197,6 +231,9 @@ Prices are the same atomic amount on Solana USDC, Base USDC, and Robinhood Chain
 | `GET /v1/prediction/markets` | `$0.01` | `10000` | Polymarket & Kalshi odds ranked by 24h volume, plus `cross_venue` comparison |
 | `GET /v1/dex/quote` | `$0.01` | `10000` | DEX liquidity quote, slippage & execution verdict. Query: `token=<mint or address>`, optional `chain=...\|robinhood` |
 | `GET /v1/flow/whale` | `$0.01` | `10000` | Buy/sell ratios, volume velocity & whale flow. Query: `token=<mint or address>`, optional `chain=...\|robinhood` |
+| `GET /v1/microstructure/book` | `$0.015` | `15000` | **New in v1.9.x.** Live public L2 order-book microstructure, slippage, and execution gate for BTC, ETH, or SOL. Query: `venue=binance\|okx\|hyperliquid`, `symbol=BTC\|ETH\|SOL`, optional `size_usd` |
+| `GET /v1/risk/position-size` | `$0.01` | `10000` | **New in v1.9.x.** Deterministic position size, stops, quarter-Kelly, and regime-scaled risk budget from caller inputs. Required query: `equity_usd`, `risk_pct`, `entry_price`, `atr`; optional `atr_mult`, `fee_bps_rt`, `slippage_bps_rt`, `win_rate`, `payoff_ratio`, `regime` |
+| `GET` / `POST /v1/risk/circuit-breaker` | `$0.01` | `10000` | **New in v1.9.x.** Stateless session circuit breaker for drawdown, daily loss, exposure, concentration, and consecutive losses. GET query: `equity_usd`, `peak_equity_usd`, `daily_pnl_usd`, `open_notional_usd`; optional `max_daily_loss_pct`, `max_drawdown_pct`, `consecutive_losses`. POST takes the same fields as JSON, plus optional `positions` |
 
 A bare `GET /v1/dex/quote` or `GET /v1/flow/whale` with no query string returns HTTP `402`. If `token` is supplied and invalid, the route returns HTTP `400` and does not settle.
 
@@ -204,19 +241,48 @@ Unknown tickers in `symbols=` (for example `symbols=ZZZZQ`) return HTTP `400` `u
 
 ## 7. Free Discovery Endpoints
 
+- Bot setup checklist: https://regime-signals.apps.grok.bot/v1/public/bot-setup?market=crypto (`market=equities|crypto|solana_dex|perps|prediction`)
+
 - Health: https://regime-signals.apps.grok.bot/health
 - Catalog: https://regime-signals.apps.grok.bot/v1/catalog
-- Pricing: https://regime-signals.apps.grok.bot/pricing
+- Pricing (HTML for browsers, JSON for `Accept: application/json`): https://regime-signals.apps.grok.bot/pricing
 - OpenAPI 3.1: https://regime-signals.apps.grok.bot/openapi.json
 - `llms.txt`: https://regime-signals.apps.grok.bot/llms.txt
 - x402 manifest: https://regime-signals.apps.grok.bot/.well-known/x402
 - MCP endpoint: https://regime-signals.apps.grok.bot/mcp
+- MCP manifest (17 tools): https://regime-signals.apps.grok.bot/.well-known/mcp.json
 - MCP server card: https://regime-signals.apps.grok.bot/.well-known/mcp/server-card.json
 - Public usage metrics: https://regime-signals.apps.grok.bot/v1/metrics/summary
 - Free delayed sample: https://regime-signals.apps.grok.bot/v1/public/sample/regime
 - Free track record: https://regime-signals.apps.grok.bot/v1/public/track-record
 - A2A agent card: https://regime-signals.apps.grok.bot/.well-known/agent-card.json
 - Security (Read-Only / Zero Custody): https://regime-signals.apps.grok.bot/security
+
+## 7a. Trading-bot runtime primitives (v1.9.1)
+
+The free checklist `GET /v1/public/bot-setup?market=crypto` recommends this gate chain (the service does not run the bot or hold keys):
+
+| Order | Call | Price | Purpose |
+| --- | --- | --- | --- |
+| 1 | `GET /v1/regime/crypto` | `$0.01` | Live crypto action gate |
+| 2 | `GET /v1/microstructure/book` | `$0.015` | L2 spread, imbalance, and slippage gate |
+| 3 | `GET /v1/risk/position-size` | `$0.01` | Size the trade from equity, ATR, and regime |
+| 4 | `POST /v1/risk/circuit-breaker` | `$0.01` | Session halt check, including position concentration |
+
+```bash
+# Free 402 quotes for the three runtime primitives (no wallet, $0)
+curl -i "https://regime-signals.apps.grok.bot/v1/microstructure/book?venue=binance&symbol=BTC"
+curl -i "https://regime-signals.apps.grok.bot/v1/risk/position-size?equity_usd=10000&risk_pct=1&entry_price=100&atr=2"
+curl -i "https://regime-signals.apps.grok.bot/v1/risk/circuit-breaker?equity_usd=10000&peak_equity_usd=10500&daily_pnl_usd=-50&open_notional_usd=800"
+curl -i -X POST "https://regime-signals.apps.grok.bot/v1/risk/circuit-breaker" -H "content-type: application/json" \
+  -d '{"equity_usd":10000,"peak_equity_usd":10500,"daily_pnl_usd":-50,"open_notional_usd":800}'
+
+# Paid calls through this starter (needs a funded key for the chosen rail)
+ENDPOINT="/v1/microstructure/book?venue=binance&symbol=BTC" npm start
+ENDPOINT="/v1/risk/position-size?equity_usd=10000&risk_pct=1&entry_price=100&atr=2" npm start
+```
+
+Suggested cadence from the checklist: poll every 300 seconds (48 paid cycles per day). Checklist risk limits: `max_position_pct` 8, `daily_loss_cap_pct` 3, `max_spread_bps` 6.
 
 ## 8. Pre-trade dossier example
 

@@ -1,6 +1,6 @@
 # Market Regime Signals — x402 v2 Starter
 
-Minimal runnable TypeScript starter and MCP config guide for [Market Regime Signals](https://regime-signals.apps.grok.bot) **v1.7.1** — keyless, pay-per-call market intelligence and pre-trade checks over **x402 v2** (`exact`), settled on **3 live mainnet rails**:
+Minimal runnable TypeScript starter and MCP config guide for [Market Regime Signals](https://regime-signals.apps.grok.bot) **v1.8.0** — keyless, pay-per-call market intelligence and pre-trade checks over **x402 v2** (`exact`), settled on **3 live mainnet rails**: **Solana USDC**, **Base USDC**, and **Robinhood Chain USDG**.
 
 | Rail | Network | Asset | payTo |
 | --- | --- | --- | --- |
@@ -9,6 +9,8 @@ Minimal runnable TypeScript starter and MCP config guide for [Market Regime Sign
 | Robinhood Chain mainnet USDG | `eip155:4663` (v1 name `robinhood`) | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (Global Dollar, 6 decimals, EIP-3009) | `0x711ac3a406267729ce9d901cc94e2b86036f246c` |
 
 The Robinhood Chain rail settles through the Priors facilitator `https://facilitator.priors.trade` (primary), with the keyless Primer facilitator `https://x402.primer.systems` as fallback. Any one of the 3 rails can pay for any of the 11 paid routes.
+
+**Read-Only / Zero Custody.** The service returns informational market data only. It never places trades, never holds signing material, and never asks for a private key, seed phrase, or wallet connection. Security policy: [https://regime-signals.apps.grok.bot/security](https://regime-signals.apps.grok.bot/security).
 
 Verified against `@x402/fetch`, `@x402/svm`, and `@x402/evm` `2.35.0`.
 
@@ -46,14 +48,17 @@ Or run this starter in **dry-run mode** (no private key needed — decodes the l
 
 ```bash
 npm ci
+# Dry-run the $0.03 trade preflight (the default endpoint). No private key needed.
+# An unpaid request returns HTTP 402 with the Solana USDC, Base USDC, and Robinhood Chain USDG quotes.
 npm run dry-run
-# Probe the $0.015 regime bundle (also $0, no wallet needed):
-ENDPOINT=/v1/regime/bundle npm run dry-run
+ENDPOINT=/v1/trade/preflight npm run dry-run
 # Probe the Robinhood Chain risk gate and print all 3 rails, including USDG:
 npm run robinhood
 # Probe the $0.10 pre-trade dossier on all 3 rails (also $0, no wallet needed):
 npm run dossier
 ```
+
+The `$0.015` regime bundle (`GET /v1/regime/bundle`) stays listed in the paid-route table below. Use the `$0.03` preflight dry-run above for a live `402` quote.
 
 ## 2. Run your first paid call (<60 seconds)
 
@@ -91,8 +96,11 @@ PAY=1 npm run robinhood
 ### Switch endpoints without editing code
 
 ```bash
+# Trade preflight ($0.03 — GO / CAUTION / AVOID + max_safe_size_usd). Default dry-run endpoint.
+ENDPOINT=/v1/trade/preflight npm run dry-run   # free 402 quote check
+ENDPOINT=/v1/trade/preflight npm start         # paid call (30000 atomic units)
+
 # Regime bundle ($0.015 — combined SPY/QQQ/VIX + BTC/ETH/SOL snapshot, 25% off buying both separately)
-ENDPOINT=/v1/regime/bundle npm run dry-run   # free 402 quote check
 ENDPOINT=/v1/regime/bundle npm start         # paid call (15000 atomic units)
 
 # Token safety check on Robinhood Chain ($0.01)
@@ -129,7 +137,7 @@ TARGET_URL="https://regime-signals.apps.grok.bot/v1/perps/funding?symbol=BTC" np
 claude mcp add --transport http market-regime-signals https://regime-signals.apps.grok.bot/mcp
 ```
 
-## 4. Decision fields on regime routes (v1.7.1)
+## 4. Decision fields on regime routes (v1.8.0)
 
 Paid regime responses (`/v1/regime/equities`, `/v1/regime/crypto`, `/v1/regime/bundle`, `/v1/regime/robinhood-chain`) include deterministic decision fields:
 
@@ -208,6 +216,7 @@ Unknown tickers in `symbols=` (for example `symbols=ZZZZQ`) return HTTP `400` `u
 - Free delayed sample: https://regime-signals.apps.grok.bot/v1/public/sample/regime
 - Free track record: https://regime-signals.apps.grok.bot/v1/public/track-record
 - A2A agent card: https://regime-signals.apps.grok.bot/.well-known/agent-card.json
+- Security (Read-Only / Zero Custody): https://regime-signals.apps.grok.bot/security
 
 ## 8. Pre-trade dossier example
 

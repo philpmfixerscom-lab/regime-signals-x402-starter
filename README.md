@@ -269,7 +269,7 @@ Unknown tickers in `symbols=` (for example `symbols=ZZZZQ`) return HTTP `400` `u
 
 ## 7a. Trading-bot runtime primitives (v1.9.1)
 
-The free checklist `GET /v1/public/bot-setup?market=crypto` recommends this gate chain (the service does not run the bot or hold keys):
+The free checklist `GET /v1/public/bot-setup?market=crypto` lists this gate chain (the service does not run the bot or hold keys):
 
 | Order | Call | Price | Purpose |
 | --- | --- | --- | --- |
@@ -307,6 +307,8 @@ PAY=1 ROBINHOOD_PRIVATE_KEY="0x<your-evm-private-key>" npm run dossier
 
 ## Disclaimer
 
-Informational market snapshots computed from public market APIs. Not investment advice. A `GO` verdict is not a guarantee of profitability, execution quality, or token safety.
+Market Regime Signals supplies informational data only. Nothing in this repository or in the service responses is investment, financial or trading advice. There is no guarantee of accuracy or results. Users and their automated agents are solely responsible for all trading decisions and losses. The operator is not liable for any losses. Provided as-is. Full terms: https://regime-signals.apps.grok.bot/terms
+
+A `GO` verdict is not a guarantee of profitability, execution quality, or token safety.
 
 License: MIT-0.

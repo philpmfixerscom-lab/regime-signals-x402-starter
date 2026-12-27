@@ -28,7 +28,8 @@
     "dry-run": "tsx starter.ts --dry-run",
     "typecheck": "tsc --noEmit",
     "robinhood": "tsx examples/robinhood_chain_usdg.ts",
-    "dossier": "tsx examples/dossier_pre_trade_usdg.ts"
+    "dossier": "tsx examples/dossier_pre_trade_usdg.ts",
+    "test": "tsx tests/spend_caps_test.mts"
   },
   "dependencies": {
     "@solana/kit": "^8.7.0",

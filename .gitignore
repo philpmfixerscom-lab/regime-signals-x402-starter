@@ -1,0 +1,5 @@
+.x402-spend.json
+.x402-spend.json.lock
+.x402-spend.json.*.tmp
+node_modules/
+.env

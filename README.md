@@ -69,7 +69,11 @@ The `$0.015` regime bundle (`GET /v1/regime/bundle`) stays listed in the paid-ro
 - quotes an amount that **equals** the published price of the route being called (100000 dossier, 30000 preflight, 15000 bundle and microstructure book, 10000 for the other routes, including `/v1/risk/position-size` and `/v1/risk/circuit-breaker`);
 - names the same resource, when the quote includes one.
 
-The guard also refuses redirects, other origins, unknown routes, and any request that carries a payment header before an unpaid quote for that route passed. The 3 trading-bot routes added in v1.9.x work through `ENDPOINT`, for example `ENDPOINT="/v1/microstructure/book?venue=binance&symbol=BTC" npm run dry-run`.
+The guard also refuses redirects, other origins, unknown routes, and any request that carries a payment header before an unpaid quote for that route passed.
+
+**Spend caps.** After the 402 quote passes those checks and before the payment is sent, the guard reserves the route price against `X402_MAX_SESSION_USD` (default `$0.25` per process) and `X402_MAX_DAILY_USD` (default `$1.00` per UTC day), and refuses the payment if either cap would be exceeded. The reservation is released only when the response clearly shows no settlement (a non-2xx status without a `PAYMENT-RESPONSE` header). It is kept on network errors and timeouts. The daily total is stored in `.x402-spend.json` in the working directory (gitignored). If that file is corrupt or a cap value is invalid, payment is refused. Session and daily totals are printed after each paid call. Run the offline tests with `npm test` (mocked fetch, no payments).
+
+The 3 trading-bot routes added in v1.9.x work through `ENDPOINT`, for example `ENDPOINT="/v1/microstructure/book?venue=binance&symbol=BTC" npm run dry-run`.
 
 ## 2. Run your first paid call (<60 seconds)
 
